@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+chromadb
+sentence-transformers
+open_clip_torch
+torch
+torchvision
+openai
+requests
+python-multipart

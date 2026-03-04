@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: chroma_infra
+    volumes:
+      - ./storage/chroma_db:/data
+    environment:
+      - PERSIST_DIRECTORY=/data
+      - IS_PERSISTENT=TRUE
+    networks:
+      - nasa_network
+
+  backend:
+    build: ./backend
+    container_name: app_backend
+    volumes:
+      - ./storage/model_weights/torch:/root/.cache/torch
+      - ./storage/model_weights/huggingface:/root/.cache/huggingface
+    environment:
+      - CHROMA_HOST=chromadb
+    ports:
+      - "8001:8001"
+    depends_on:
+      - chromadb
+    networks:
+      - nasa_network
+
+  frontend:
+    build: ./frontend
+    container_name: app_frontend
+    environment:
+      - BACKEND_URL=http://app_backend:8001
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    networks:
+      - nasa_network
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama_service
+    volumes:
+      - ./storage/ollama_models:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - nasa_network
+
+networks:
+  nasa_network:
+    external: true
